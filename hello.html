@@ -1,11 +1,185 @@
+<!DOCTYPE html>
 <html>
-  <head>
-    <meta charset="UTF-8">
-    <title>
-      实验
-    </title>
-  </head>
-  <body>
-    <h1 style="position:absolute;top:10;left:100;>这只是一个个人实验，不包含实际用途！请熟知</h1>
-  </body>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>傅建国专用</title>
+<style>
+body{background:#f0f0f0;font-family:"宋体",SimSun,serif;padding:20px;color:#333}
+h1{text-align:center;font-size:28px;color:#cc0000;border-bottom:3px double #cc0000;padding-bottom:10px}
+.box{background:#fff;border:1px solid #999;padding:15px;margin:15px 0;line-height:1.8}
+.center{text-align:center}
+.big{font-size:20px;font-weight:bold}
+.red{color:#cc0000}
+.blue{color:#2563eb}
+.blink{animation:b 1s infinite}
+@keyframes b{50%{opacity:0}}
+input{font-size:18px;padding:8px;width:200px;border:2px solid #333}
+button{font-size:18px;padding:10px 30px;background:#cc0000;color:#fff;border:2px outset #999;cursor:pointer;opacity:0;transform:translateY(30px);animation:popUp 0.6s cubic-bezier(0.175,0.885,0.32,1.275) forwards}
+button:active{border-style:inset}
+button.sad{background:#60a5fa;border-color:#3b82f6;border-radius:20px;padding:10px 20px;font-size:16px}
+@keyframes popUp{0%{opacity:0;transform:translateY(30px)}60%{opacity:1;transform:translateY(-8px)}80%{transform:translateY(3px)}100%{opacity:1;transform:translateY(0)}}
+#result,#realResult,#fakeResult{margin-top:20px;display:none}
+table{width:100%;border-collapse:collapse;margin:10px 0}
+td,th{border:1px solid #666;padding:8px;text-align:center}
+th{background:#eee}
+.marquee{background:#000;color:#0f0;padding:5px;font-family:monospace}
+</style>
+</head>
+<body>
+
+<h1>傅建国同学专属页面</h1>
+
+<div class="marquee">
+<marquee>*** 警告：本页面仅供傅建国本人查看，其他人请勿点击 *** 警告：本页面仅供傅建国本人查看，其他人请勿点击 ***</marquee>
+</div>
+
+<div class="box">
+<p class="big">你好。</p >
+<p>这个页面是专门制作的。</p >
+<p>在继续之前，请先确认你的身份。</p >
+</div>
+
+<div class="box center">
+<p>请输入你的名字：</p >
+<input type="text" id="name" placeholder="输入名字">
+<br><br>
+<button onclick="check()">提交</button>
+<p id="msg" class="red"></p >
+</div>
+
+<div id="result">
+<div class="box">
+<p class="big red blink">身份核实成功！</p >
+<p>欢迎回来，傅建国同志。</p >
+</div>
+<div class="box">
+<p class="big">你的档案信息</p >
+<table>
+<tr><th>项目</th><th>内容</th></tr>
+<tr><td>姓名</td><td>傅建国</td></tr>
+<tr><td>称号</td><td class="red">全网最接地气之子</td></tr>
+<tr><td>危险等级</td><td>MAX</td></tr>
+<tr><td>绑定状态</td><td>永久，不可撤销</td></tr>
+</table>
+</div>
+<div class="box center">
+<p>对此结果有异议？</p >
+<button onclick="appeal()" id="btn1">我要申诉</button>
+<p id="appealMsg" class="red"></p >
+</div>
+<div class="box">
+<p class="big">备注</p >
+<p>本页面由你的同学制作，纯属玩笑。</p >
+<p>如果你不喜欢这个玩笑，请直接忽略此页面。</p >
+<p>如果你笑了，请把链接转发给下一个受害者。</p >
+</div>
+</div>
+
+<div id="realResult">
+<div class="box">
+<p class="big red blink">警告：检测到真实姓名泄露！</p >
+<p>你输入了"傅俊翔"，这是你的真名。</p >
+<p>你以为叫傅建国就能瞒住我们吗？</p >
+</div>
+<div class="box">
+<p class="big">真实档案</p >
+<table>
+<tr><th>项目</th><th>内容</th></tr>
+<tr><td>真实姓名</td><td class="red">傅俊翔</td></tr>
+<tr><td>伪装姓名</td><td>傅建国</td></tr>
+<tr><td>伪装动机</td><td>不明</td></tr>
+<tr><td>暴露时间</td><td>刚刚，你自己说出来的</td></tr>
+<tr><td>处理建议</td><td>建议原地社死</td></tr>
+</table>
+</div>
+<div class="box center">
+<p>还有什么想说的？</p >
+<button onclick="deny()" id="btn2">我没有，不是我</button>
+<p id="denyMsg" class="red"></p >
+</div>
+</div>
+
+<div id="fakeResult">
+<div class="box">
+<p class="big blue blink">冒充 detected！</p >
+<p>你输入了"刘轩硕"。</p >
+<p>你不是傅建国，你是刘轩硕，别来冒充。</p >
+<p>不过既然你来了，那就看看你冒充得怎么样吧。</p >
+</div>
+<div class="box">
+<p class="big">冒充者档案</p >
+<table>
+<tr><th>项目</th><th>内容</th></tr>
+<tr><td>冒充者</td><td class="blue">刘轩硕</td></tr>
+<tr><td>冒充对象</td><td>傅建国</td></tr>
+<tr><td>冒充成功率</td><td class="red">0%</td></tr>
+<tr><td>冒充动机</td><td>好奇 / 手贱 / 想看看自己写了什么</td></tr>
+<tr><td>建议</td><td>去输入"傅建国"再来一次</td></tr>
+</table>
+</div>
+<div class="box center">
+<p>要不要再试一次？</p >
+<button onclick="retry()" id="btn3">我要重新输入</button>
+</div>
+</div>
+
+<script>
+function check(){
+  var n=document.getElementById("name").value;
+  if(n=="傅建国"){
+    document.getElementById("result").style.display="block";
+    document.getElementById("realResult").style.display="none";
+    document.getElementById("fakeResult").style.display="none";
+    document.getElementById("msg").innerHTML="";
+    window.scrollTo(0,document.body.scrollHeight);
+  }else if(n=="傅俊翔"){
+    document.getElementById("result").style.display="none";
+    document.getElementById("realResult").style.display="block";
+    document.getElementById("fakeResult").style.display="none";
+    document.getElementById("msg").innerHTML="";
+    window.scrollTo(0,document.body.scrollHeight);
+  }else if(n=="刘轩硕"){
+    document.getElementById("result").style.display="none";
+    document.getElementById("realResult").style.display="none";
+    document.getElementById("fakeResult").style.display="block";
+    document.getElementById("msg").innerHTML="";
+    window.scrollTo(0,document.body.scrollHeight);
+  }else{
+    document.getElementById("msg").innerHTML="名字不对，再想想";
+  }
+}
+
+function appeal(){
+  var btn=document.getElementById("btn1");
+  var msg=document.getElementById("appealMsg");
+  var resultBox=document.getElementById("result");
+  msg.innerHTML="申诉无效，傅建国三个字已经写死了";
+  setTimeout(function(){
+    msg.innerHTML="";
+    btn.className="sad";
+    btn.innerHTML="哼，你们都欺负我，不跟你们玩了呀";
+    btn.disabled=true;
+    setTimeout(function(){
+      resultBox.style.display="none";
+    },1000);
+  },800);
+}
+
+function deny(){
+  var btn=document.getElementById("btn2");
+  var msg=document.getElementById("denyMsg");
+  msg.innerHTML="你说不是你，那傅俊翔是谁？";
+  btn.disabled=true;
+  btn.innerHTML="无法否认";
+}
+
+function retry(){
+  document.getElementById("fakeResult").style.display="none";
+  document.getElementById("name").value="";
+  window.scrollTo(0,0);
+}
+</script>
+
+</body>
 </html>
