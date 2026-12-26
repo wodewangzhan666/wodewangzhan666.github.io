@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>十六班2026级 · 老派名字查分系统 V2.0</title>
+<style>
+body{background:#f0f0f0;font-family:SimSun,"宋体",serif;margin:0;padding:16px;color:#111}
+.box{background:#fff;border:2px solid #999;padding:14px;margin:0 auto 12px auto;max-width:680px}
+h1{color:#cc0000;font-size:24px;text-align:center;margin:4px 0 8px 0;padding-bottom:8px;border-bottom:4px double #cc0000}
+h2{color:#cc0000;font-size:18px;margin:0 0 8px 0}
+.center{text-align:center}
+.tiny{font-size:12px;color:#666}
+input{border:2px inset #bbb;padding:8px;font-size:16px;width:60%;font-family:inherit}
+button{background:#cc0000;color:#fff;border:4px outset #ff6a6a;padding:8px 14px;font-size:15px;font-family:inherit;cursor:pointer;margin:5px 3px 0 3px}
+button:active{border-style:inset}
+button.done{background:#8a8a8a;border-color:#bdbdbd;cursor:default}
+button.off{background:#555;border-color:#888}
+.anim{animation:popUp .45s ease-out}
+@keyframes popUp{0%{transform:translateY(30px);opacity:0}60%{transform:translateY(-8px);opacity:1}80%{transform:translateY(3px)}100%{transform:translateY(0)}}
+.blink{color:#cc0000;animation:bl 1s step-start infinite}
+@keyframes bl{50%{opacity:0}}
+.marquee{background:#000;color:#00ff33;font-family:"Courier New",monospace;font-size:14px;padding:6px;margin:0 auto 12px auto;max-width:680px;border:2px solid #00ff33}
+table.file{width:100%;border-collapse:collapse;font-size:14px}
+table.file td{border:1px dotted #999;padding:6px 8px;vertical-align:top}
+table.file td.k{width:31%;color:#555;white-space:nowrap}
+.rowin{background:#fffdf2}
+.reb{background:#fff8f8}
+.stamp{display:inline-block;border:2px solid #cc0000;color:#cc0000;padding:2px 8px;font-size:13px;transform:rotate(-6deg)}
+.link{color:#0033cc;text-decoration:underline;cursor:pointer}
+#msg{max-width:680px;margin:0 auto 12px auto;color:#cc0000;font-weight:bold}
+#log{font-size:13px}
+.alertmode{background:#2b0000}
+.alertmode .box{background:#fff0f0;border-color:#cc0000}
+#bsod{display:none;position:fixed;left:0;top:0;right:0;bottom:0;background:#0078d7;z-index:99999;overflow:auto;animation:bsIn .4s steps(2) 1}
+@keyframes bsIn{0%{background:#000}45%{background:#0078d7}65%{background:#000}100%{background:#0078d7}}
+#bsod .fake{color:#fff;font-family:"Segoe UI","Microsoft YaHei",SimSun,sans-serif;text-align:left;padding:7% 9%;min-height:100%;box-sizing:border-box;font-size:16px;line-height:1.7;font-weight:300}
+#bsod .sad{font-size:clamp(80px,14vw,140px);line-height:1;margin-bottom:26px}
+#bsod .big{font-size:clamp(18px,2.6vw,26px);margin:0 0 14px 0;max-width:760px}
+#bsod .bsrow{display:flex;gap:18px;align-items:flex-start;margin-top:30px;flex-wrap:wrap}
+#bsod .bsinfo{font-size:14px;line-height:1.8;min-width:0;max-width:560px}
+#bsod .bsinfo p{margin:0 0 6px 0}
+#bsod .bsfoot{margin-top:32px;font-size:13px;color:#cfe6ff}
+.blink2{animation:bl 1.2s step-start infinite}
+.noticeMask{position:fixed;left:0;top:0;right:0;bottom:0;background:rgba(43,0,0,.78);z-index:99990;display:flex;align-items:center;justify-content:center;padding:20px;box-sizing:border-box}
+.noticeBox{background:#fff;border:3px double #cc0000;padding:18px 16px;max-width:420px;width:100%;text-align:center;box-sizing:border-box;animation:popUp .3s ease-out}
+.noticeBox h2{font-size:19px;margin:0 0 10px 0;color:#cc0000}
+.noticeBox p{font-size:14px;color:#555;margin:0 0 14px 0;line-height:1.6}
+body.nlock{overflow:hidden}
+body.lock{overflow:hidden}
+</style>
+</head>
+<body>
+
+<div class="box center">
+<h1>十六班2026级 · 老派名字查分系统 V2.0</h1>
+<p>你好。本页面为内部档案调阅终端。</p>
+<p>在继续之前，请先确认你的身份。</p>
+<input id="name" placeholder="请输入你的姓名">
+<button onclick="go()">提交核验</button>
+<p class="tiny">提示：本系统已联网家长群，输入真名自动社死。</p>
+</div>
+
+<div class="marquee"><marquee id="mq" behavior="scroll" direction="left" scrollamount="6">点名：建国、建军、国栋、志强、卫国、卫东、秀英、桂芬、淑珍、玉梅 —— 考不好的同学准备回家种地、打螺丝、搬砖、卖红薯、放羊、放牛 —— 本系统已联网家长群，输入真名自动社死 —— 请勿外传，请勿截图，后果自负</marquee></div>
+
+<div id="msg"></div>
+<div id="result"></div>
+
+<div class="box center">
+<button onclick="resetAll()">重新输入</button>
+</div>
+
+<div class="box" id="log"></div>
+
+<div id="bsod"></div>
+
+<script>
+var EGG={"李朵雯": ["李建军同志，你爸让你今晚把《五年高考三年模拟》写完！", [["我写完了", "你爸冷笑：那正好，你妈又给你买了《必刷题》。"], ["我不写", "你爸已经把你手机藏进米缸了，找去吧。"], ["我头晕", "你爸：头晕就喝点热水，喝完继续写。"], ["我去上厕所", "你爸：厕所门拆了，边写边上。"]]], "高龚炎": ["高志强，放学别走，去小卖部买根冰棍，你爸说考不好就打断你的腿。", [["买好了", "冰棍还没吃完，你爸的皮带已经解下来了。"], ["没钱", "你爸说：没关系，腿可以打折，先欠着。"], ["我考好了", "你爸：考好是应该的，冰棍钱自己想办法。"], ["我跑", "你爸：跑？你跑得过我的电动车吗？"]]], "雷谨源": ["雷国栋同志，听说你昨天数学又没及格？你爸雷大拿知道了吗？", [["还没告诉他", "老师已经发家长群了，你爸正在输入中…"], ["及格了！", "翻了三遍卷子，确实在及格线以下，别挣扎。"], ["我下次一定", "你爸：下次一定？上次你也是这么说的。"], ["我装死", "你爸：装死？行，那我就当没你这个儿子。"]]], "赵宇硕": ["赵建国，你爸昨天来学校开家长会，穿的那件旧夹克挺帅啊。", [["那是我爸的荣光", "荣光结束后，他在门口等你一起回家复盘。"], ["别夸他了", "你爸听说你嫌他土，决定明天穿西装来接你。"], ["他其实很潮", "你爸：潮？潮就给你报个街舞班。"], ["我躲起来了", "你爸：躲？家长会你班主任点名了。"]]], "谢天泽": ["谢卫东，你爸谢大军昨天在操场等你，看着挺凶的。", [["我很乖", "你爸说：乖就把这周的错题抄十遍。"], ["我躲了", "你爸在操场等了四十分钟，现在在你家门口等。"], ["我递水了", "你爸：水我不喝，卷子你写了吗？"], ["我装不认识", "你爸：装不认识？我是你爸，我能不认识你？"]]], "王晨逍": ["王卫国，你爸让你明天把校服穿整齐点，别老敞着怀。", [["明天一定", "你爸说明天他要亲自检查拉链。"], ["校服太丑", "你爸已经下单了一套新的，丑到你无话可说。"], ["我敞着凉快", "你爸：凉快？回家把空调关了。"], ["我穿里面", "你爸：穿里面也给我拉上！"]]], "陈君怀": ["陈建华，你爸陈建设说，再考倒数第一就让你回家种地。", [["我考上前五", "你爸说：前五也行，地先种一半。"], ["我不种地", "你爸已经把锄头买好了，快递在驿站。"], ["我会种地", "你爸：会种地？那明天就去，别偷懒。"], ["我转学", "你爸：转学？转到田里去？"]]], "吴长淏": ["吴建军，你爸吴大军昨天在家长会上睡着了，被老师点名了。", [["我不怪他", "你爸醒来第一句：我儿子第几名？"], ["太丢人了", "你爸说：丢人没事，你别也睡着就行。"], ["我帮他圆场", "你爸：圆场？你先把成绩提上去。"], ["我也睡了", "你爸：你也睡？回家一起睡地板。"]]], "杨天臻": ["杨建国，你爸杨建设说，你再打篮球就把你的球没收。", [["我只投两个", "两个球的时间，你爸已经站在篮下了。"], ["我不打了", "你爸说：懂事，球拿去卖了吧，补贴家用。"], ["我当裁判", "你爸：裁判也不行，回家写作业。"], ["我传球", "你爸：传球？传给我，我收着。"]]], "李乐宸": ["李志强，你爸李大强说，你再不交作业就让你站着上课。", [["我交了", "课代表说：没看到，再写一份。"], ["我站得住", "你爸给你买了个小板凳，站着也能坐。"], ["我手酸", "你爸：手酸就换只手写。"], ["我抄的", "你爸：抄的？那把原稿也抄一遍。"]]], "苏铭宇": ["苏国栋，你爸苏建国说，你再考不好就让你去厂里打螺丝。", [["我会打螺丝", "你爸说：好，明天车间报到，工资归他。"], ["我考好了", "你爸说：那螺丝留着，下次再考砸再用。"], ["我手疼", "你爸：手疼就用心打。"], ["我不去", "你爸：不去？那就在家里打地铺。"]]], "林闽骏": ["林建军，你爸林大军说，你再逃课就让你回家放牛。", [["我没逃", "监控说你翻墙了，牛已经在等你。"], ["牛在哪", "你爸说：先带你去认牛，认完再上课。"], ["我怕牛", "你爸：怕牛？牛都比你爱学习。"], ["我骑牛", "你爸：骑牛？摔下来别哭。"]]], "张思瀚": ["张卫国，你爸张建设说，你再不听话就让你去工地搬砖。", [["我听话", "你爸说：听话就搬一车砖证明诚意。"], ["我搬不动", "你爸说：搬不动就背《出师表》。"], ["我戴安全帽", "你爸：安全帽买了，砖在楼下。"], ["我辞职", "你爸：辞职？那就回家种地。"]]], "刘圣平": ["刘建国，你爸刘大军说，你再考倒数就让你回家卖红薯。", [["我烤红薯", "你爸说：摊子摆好了，明天出摊。"], ["我不卖", "你爸已经把红薯批发回来了，五十斤。"], ["我卖得贵", "你爸说：涨价可以，本钱你出。"], ["我送人", "你爸：送人？送完记得收钱。"]]], "谢若汐": ["谢建军，你爸谢大强说，你再不交作业就让你站着写。", [["我现在写", "你爸搬来了凳子，说：坐不住就站着。"], ["笔没墨了", "你爸递来一支笔：写不完别想睡。"], ["我写完了", "你爸：写完了？再检查三遍。"], ["我困了", "你爸：困了就洗把脸，继续。"]]], "刘祉杰": ["刘志强，你爸刘建设说，你再打架就让你回家种地。", [["我没打", "对方家长已经在楼下了，你说没打？"], ["我种地", "你爸说：好，锄头在阳台，先松土。"], ["我道歉了", "你爸：道歉有用？那地还得种。"], ["我跑", "你爸：跑？你能跑出这个家吗？"]]], "廖允辰": ["廖国栋，你爸廖大军说，你再不听话就让你去厂里打螺丝。", [["我拧得动", "你爸说：拧坏三个再谈工资。"], ["我手疼", "你爸说：手疼就用心拧。"], ["我不去", "你爸：不去？那就在家拧瓶盖。"], ["我拧完了", "你爸：拧完了？再拧一箱。"]]], "张于合": ["张建国，你爸张建设说，你再考不好就让你回家放羊。", [["羊会跑", "你爸说：跑一只扣一分，很公平。"], ["我考好了", "你爸说：羊先养着，下次备用。"], ["我怕羊", "你爸：怕羊？羊都比你听话。"], ["我剪羊毛", "你爸：剪羊毛？你会吗？"]]], "陈梓宸": ["陈建军，你爸陈大强说，你再不交作业就让你站着上课。", [["我站着", "你爸说：站累了就写作业，别偷懒。"], ["我交了", "老师说你交的是别人的名字。"], ["我坐下了", "你爸：板凳没收，站着听。"], ["我写完了", "你爸：写完了？再写一份。"]]], "江鑫程": ["江卫国，你爸江建国说，你再打架就让你回家种地。", [["我们和解了", "你爸说：和解就一起种，两人一块地。"], ["是他先动手", "你爸：我先动手打你，公平吧。"], ["我种菜", "你爸：种菜可以，先交种子钱。"], ["我不种", "你爸：不种？那就站着。"]]], "王腾乐": ["王志强，你爸王大军说，你再不听话就让你去工地搬砖。", [["我戴安全帽", "你爸说：帽子买了，砖在楼下。"], ["我听话了", "你爸说：听话就搬半车，奖励性质。"], ["我搬不动", "你爸：搬不动就背古诗。"], ["我辞职", "你爸：辞职？回家种地去。"]]], "赖兰弘岳": ["赖建军，你爸赖大强说，你再考倒数就让你回家卖红薯。", [["我卖得贵", "你爸说：涨价可以，本钱你出。"], ["我不吃红薯", "你爸说：那就天天烤给你吃。"], ["我烤糊了", "你爸：糊了也得吃，浪费可耻。"], ["我送人", "你爸：送人？送完记得收钱。"]]], "吴尘": ["吴建国，你爸吴建设说，你再不交作业就让你站着写。", [["我趴着写", "你爸说：趴着也行，写完站着拍照。"], ["我写完了", "你爸说：字迹像蚯蚓，重写。"], ["我手酸", "你爸：手酸就换只手。"], ["我困了", "你爸：困了就洗把脸。"]]], "方一洁": ["方建军，你爸方大军说，你再打架就让你回家种地。", [["我劝架了", "你爸说：劝架也算参与，一起去种。"], ["地在哪", "你爸说：阳台花盆，两棵葱。"], ["我没打", "你爸：没打？那葱你拔了。"], ["我种花", "你爸：种花？花能当饭吃？"]]], "吴楚轩": ["吴志强，你爸吴大强说，你再不听话就让你去厂里打螺丝。", [["我打卡", "你爸说：迟到一分钟扣一颗螺丝。"], ["我听话", "你爸说：那螺丝当纪念品收着。"], ["我拧坏了", "你爸：拧坏了？赔钱。"], ["我不去", "你爸：不去？那就在家拧螺丝钉。"]]], "陈思成": ["陈国栋，你爸陈建国说，你再考不好就让你回家放牛。", [["牛很乖", "你爸说：牛乖你不乖，一起罚站。"], ["我背书", "你爸说：背完《劝学》再谈牛。"], ["我怕牛", "你爸：怕牛？牛都比你爱学习。"], ["我骑牛", "你爸：骑牛？摔下来别哭。"]]], "黄恬田": ["黄建军，你爸黄大强说，你再不交作业就让你站着上课。", [["我坐下了", "你爸说：板凳没收，站着听。"], ["我交了", "你爸说：交得不错，下次别抄。"], ["我写完了", "你爸：写完了？再检查一遍。"], ["我困了", "你爸：困了就站着睡。"]]], "吴彦羽": ["吴卫国，你爸吴建设说，你再逃课就让你回家放牛。", [["我没逃", "班主任说你翻墙了，牛已经在等你。"], ["牛在哪", "你爸说：村口那头大黄牛，认识一下。"], ["我怕牛", "你爸：怕牛？牛都比你爱学习。"], ["我骑牛", "你爸：骑牛？摔下来别哭。"]]], "高龚奕": ["高龚奕同志，你妈高秀英让你今晚把《五年高考三年模拟》写完！", [["我写完了", "你妈高秀英说：答案对一遍，错一题加一页。"], ["我头晕", "你妈高秀英端来热水：喝完继续写。"], ["我借同学", "你妈高秀英：借来的不算，自己重写。"], ["我先睡", "你妈高秀英：凌晨一点她会来查岗。"]]], "梁竺涵": ["梁秀英同志，你妈梁桂芬让你今天回家把碗洗了！", [["我洗好了", "你妈梁桂芬说：碗底也冲一遍，检查。"], ["明天洗", "你妈梁桂芬：明天的碗明天堆成山。"], ["我洗碗拖地", "你妈梁桂芬：很积极，那垃圾也顺手倒了。"], ["我手油", "你妈梁桂芬：洗洁精在灶台左边。"]]], "林子森": ["林淑珍，你妈林玉梅让你明早六点起来背英语单词。", [["我背完了", "你妈林玉梅：抽查五十个，别想蒙。"], ["太早了", "你妈林玉梅：你同桌四点半就起来了。"], ["我晚上背", "你妈林玉梅：晚上背完立刻听写。"], ["我忘带书了", "你妈林玉梅：新单词本在桌上，已经买好。"]]], "谢嘉贻": ["谢桂芬，你妈谢秀英说这次月考卷子必须拿回来给她看。", [["我考得不错", "你妈谢秀英：那把上次错的题再练一遍。"], ["卷子没发", "你妈谢秀英：老师明天就发家长群。"], ["我藏在书包", "你妈谢秀英：书包她每晚都整理。"], ["我进步了", "你妈谢秀英：进步就好，错题本拿来。"]]], "卢彦羽": ["卢玉梅，你妈卢淑珍让你把周末的数学练习册做完一半。", [["我做完了", "你妈卢淑珍：剩下那一半也顺手做吧。"], ["题太难", "你妈卢淑珍：难就翻例题，翻三遍。"], ["我明天做", "你妈卢淑珍：明天她全天在家看着你。"], ["我抄答案", "你妈卢淑珍：答案她昨天就撕了。"]]], "林豆豈": ["林秀英，你妈林桂芬让你把房间收拾干净她才满意。", [["我收拾好了", "你妈林桂芬：床底下她也要看一眼。"], ["我放周末", "你妈林桂芬：周末她一大早就过来检查。"], ["我乱是艺术", "你妈林桂芬：艺术先放着，先把地扫了。"], ["我请同学帮", "你妈林桂芬：自己的事自己干。"]]], "张心悦": ["张淑珍，你妈张玉梅说今天晚饭前必须把错题本检查完。", [["我检查了", "你妈张玉梅：错的再抄十遍，加深印象。"], ["错题本丢了", "你妈张玉梅：新本子她早就备好了。"], ["我让老师看", "你妈张玉梅：老师要教四十个人，你先自己看。"], ["我看着就晕", "你妈张玉梅：晕就站起来看。"]]], "杨兮": ["杨桂芬，你妈杨秀英让你明天下雨带伞，别让她送饭到学校。", [["我带了", "你妈杨秀英：伞上写了名字，别又丢。"], ["我忘带了", "你妈杨秀英：她明天还是会出现在门口。"], ["我跑回去", "你妈杨秀英：淋了感冒，还得她熬姜汤。"], ["我穿雨衣", "你妈杨秀英：雨衣在门后，行吧。"]]], "毛涵智": ["毛玉梅，你妈毛淑珍说这个周末不许玩手机，写完作业再说。", [["我写完了", "你妈毛淑珍：那玩二十分钟，她计时。"], ["我不用玩", "你妈毛淑珍：懂事，那再写两张卷子。"], ["我查资料", "你妈毛淑珍：查资料她坐在旁边看。"], ["我藏被窝玩", "你妈毛淑珍：被窝她每晚都铺。"]]], "陈云芃": ["陈秀英，你妈陈桂芬让你早上别赖床，六点二十必须起。", [["我起了", "你妈陈桂芬：早饭在桌上，快点吃。"], ["再睡五分钟", "你妈陈桂芬：五分钟就是十分钟，她懂。"], ["我请假", "你妈陈桂芬：假条她自己写给你老师。"], ["我梦游", "你妈陈桂芬：梦游也得起，她掀被子。"]]], "袁玥": ["袁淑珍，你妈袁玉梅让你上课别打瞌睡，老师已经打电话了。", [["我没睡", "你妈袁玉梅：老师说你眼皮打架，编。"], ["我昨晚刷题", "你妈袁玉梅：那以后十点睡，白天清醒。"], ["我保证不睡", "你妈袁玉梅：保证先欠着，明天她问老师。"], ["我同桌也睡", "你妈袁玉梅：别拉别人下水。"]]], "刘乐荃": ["刘桂芬，你妈刘秀英让你天冷了把外套穿上。", [["我不冷", "你妈刘秀英：她摸过你手了，冷。"], ["我明天穿", "你妈刘秀英：明天她直接塞进你书包。"], ["我穿校服", "你妈刘秀英：校服薄，里面加件毛衣。"], ["我感冒了", "你妈刘秀英：药已备好，记得早点睡。"]]], "方澄如": ["方玉梅，你妈方淑珍让你今晚十一点前必须睡觉。", [["我十点半睡", "你妈方淑珍：乖，明天早上她叫你。"], ["我再写一点", "你妈方淑珍：写完这页就关灯，她定闹钟。"], ["我睡不着", "你妈方淑珍：那就闭眼躺着，不许拿手机。"], ["我熬夜习惯了", "你妈方淑珍：习惯从今晚开始改。"]]], "文芊雅": ["文秀英，你妈文桂芬让你这周末去图书馆把作业写完。", [["我带书了", "你妈文桂芬：她八点在门口等你出发。"], ["我想在家写", "你妈文桂芬：在家你会躺床上。"], ["我让同学陪", "你妈文桂芬：同学也得写作业，别聊天。"], ["我写完了", "你妈文桂芬：那周末加练一套卷。"]]], "黄晓彤": ["黄淑珍，你妈黄玉梅让你把明早的书包提前收拾好。", [["我收好了", "你妈黄玉梅：作业本她再核对一遍。"], ["我明早收", "你妈黄玉梅：明早你会忘带语文书。"], ["我妈帮我收", "你妈黄玉梅：自己的事自己做一遍。"], ["我少放了笔袋", "你妈黄玉梅：她看见了，已经放回去。"]]], "黄宁雅": ["黄桂芬，你妈黄秀英让你天冷早上喝杯热牛奶再走。", [["我喝了", "你妈黄秀英：杯子放水池，晚上回来洗。"], ["我赶时间", "你妈黄秀英：牛奶塞进你手里，路上喝。"], ["我不爱喝", "你妈黄秀英：一周一盒，必须喝完。"], ["我带路上喝", "你妈黄秀英：洒书包上别怪她。"]]], "肖羽希": ["肖玉梅，你妈肖淑珍让她接你放学时别乱跑。", [["我在门口等", "你妈肖淑珍：她车停老位置，认出你。"], ["我去小卖部了", "你妈肖淑珍：她找了二十分钟，急得不行。"], ["我跟同学走", "你妈肖淑珍：同学家在哪你知道吗？"], ["我忘带钥匙", "你妈肖淑珍：她在楼下等你，一起上楼。"]]], "邹诗漫": ["邹秀英，你妈邹桂芬说这个月零花钱按作业表现发。", [["我作业全对", "你妈邹桂芬：那这周加五块。"], ["我有一题错", "你妈邹桂芬：扣两块，改正就补回来。"], ["我要预支", "你妈邹桂芬：预支要写借条，她认真的。"], ["我不花了", "你妈邹桂芬：懂事，那给你存起来。"]]], "林芷研": ["林淑珍，你妈林玉梅让你把周末的作业分成五天做。", [["我今天做完", "你妈林玉梅：那周一到周五预习新课。"], ["我一天一天做", "你妈林玉梅：她每天晚饭后检查一项。"], ["我想周五写", "你妈林玉梅：周五写到半夜的是你。"], ["我排了计划", "你妈林玉梅：计划贴冰箱上，照做。"]]], "卓玥萱": ["卓桂芬，你妈卓秀英说今晚饺子你负责擀皮。", [["我擀好了", "你妈卓秀英：皮要圆，她一个一个看。"], ["我不会擀", "你妈卓秀英：她手把手教三个就会了。"], ["我包馅", "你妈卓秀英：行，分工明确，馅别放太多。"], ["我边擀边吃馅", "你妈卓秀英：手先洗了再碰馅。"]]], "余恩逸": ["余玉梅，你妈余淑珍让你把寒假作业提前做十分之一。", [["我做了", "你妈余淑珍：那第一天就别停，保持节奏。"], ["我怕开学补", "你妈余淑珍：现在怕，比开学哭好。"], ["我做完了", "你妈余淑珍：她再买一本口算本。"], ["我明天开始", "你妈余淑珍：明天她已经把本翻开了。"]]], "杨紫凌": ["杨秀英，你妈杨桂芬让你上课笔记每周整理一遍。", [["我整理了", "你妈杨桂芬：她检查字迹，要看得懂。"], ["我没带本子", "你妈杨桂芬：新本子她放在你书桌上。"], ["我借同学抄", "你妈杨桂芬：抄完合上本子复述一遍。"], ["我拍照了", "你妈杨桂芬：照片她要看，别删。"]]]};
+var CFG={"genre": {"李朵雯": "group", "高龚炎": "group", "雷谨源": "hr", "赵宇硕": "night", "谢天泽": "group", "王晨逍": "group", "陈君怀": "group", "吴长淏": "group", "杨天臻": "group", "李乐宸": "wanted", "苏铭宇": "hr", "林闽骏": "group", "张思瀚": "group", "刘圣平": "group", "谢若汐": "cam", "刘祉杰": "hr", "廖允辰": "group", "张于合": "group", "陈梓宸": "cam", "江鑫程": "cam", "王腾乐": "wanted", "赖兰弘岳": "hr", "吴尘": "group", "方一洁": "group", "吴楚轩": "group", "陈思成": "night", "黄恬田": "group", "吴彦羽": "chat", "高龚奕": "night", "梁竺涵": "night", "林子森": "cam", "谢嘉贻": "cam", "卢彦羽": "group", "林豆豈": "cam", "张心悦": "cam", "杨兮": "night", "毛涵智": "night", "陈云芃": "hr", "袁玥": "night", "刘乐荃": "night", "方澄如": "night", "文芊雅": "night", "黄晓彤": "chat", "黄宁雅": "night", "肖羽希": "night", "邹诗漫": "group", "林芷研": "night", "卓玥萱": "night", "余恩逸": "night", "杨紫凌": "night"}, "death": {"李朵雯": 3, "高龚炎": 1, "雷谨源": 3, "赵宇硕": 2, "谢天泽": 1, "王晨逍": 1, "陈君怀": 0, "吴长淏": 0, "杨天臻": 1, "李乐宸": 0, "苏铭宇": 2, "林闽骏": 3, "张思瀚": 1, "刘圣平": 3, "谢若汐": 2, "刘祉杰": 3, "廖允辰": 3, "张于合": 0, "陈梓宸": 0, "江鑫程": 2, "王腾乐": 3, "赖兰弘岳": 0, "吴尘": 3, "方一洁": 1, "吴楚轩": 3, "陈思成": 1, "黄恬田": 3, "吴彦羽": 0, "高龚奕": 2, "梁竺涵": 2, "林子森": 2, "谢嘉贻": 1, "卢彦羽": 1, "林豆豈": 0, "张心悦": 0, "杨兮": 3, "毛涵智": 2, "陈云芃": 2, "袁玥": 1, "刘乐荃": 1, "方澄如": 1, "文芊雅": 2, "黄晓彤": 1, "黄宁雅": 1, "肖羽希": 3, "邹诗漫": 1, "林芷研": 1, "卓玥萱": 2, "余恩逸": 1, "杨紫凌": 0}, "rel": {"李朵雯": "谢嘉贻", "高龚炎": "杨天臻", "雷谨源": "王腾乐", "赵宇硕": "邹诗漫", "谢天泽": "毛涵智", "王晨逍": "余恩逸", "陈君怀": "雷谨源", "吴长淏": "廖允辰", "杨天臻": "卢彦羽", "李乐宸": "吴长淏", "苏铭宇": "李朵雯", "林闽骏": "方澄如", "张思瀚": "李乐宸", "刘圣平": "谢嘉贻", "谢若汐": "谢天泽", "刘祉杰": "林豆豈", "廖允辰": "雷谨源", "张于合": "李朵雯", "陈梓宸": "袁玥", "江鑫程": "陈思成", "王腾乐": "卢彦羽", "赖兰弘岳": "肖羽希", "吴尘": "林闽骏", "方一洁": "吴楚轩", "吴楚轩": "肖羽希", "陈思成": "方澄如", "黄恬田": "文芊雅", "吴彦羽": "谢若汐", "高龚奕": "吴彦羽", "梁竺涵": "卢彦羽", "林子森": "吴长淏", "谢嘉贻": "林豆豈", "卢彦羽": "林豆豈", "林豆豈": "张思瀚", "张心悦": "卓玥萱", "杨兮": "毛涵智", "毛涵智": "林闽骏", "陈云芃": "李朵雯", "袁玥": "杨天臻", "刘乐荃": "林子森", "方澄如": "林闽骏", "文芊雅": "刘圣平", "黄晓彤": "陈云芃", "黄宁雅": "赵宇硕", "肖羽希": "张心悦", "邹诗漫": "林闽骏", "林芷研": "廖允辰", "卓玥萱": "吴楚轩", "余恩逸": "林芷研", "杨紫凌": "袁玥"}};
+
+var GEN={
+ hr:{t:"人事档案（内部机密 · 禁止外传）",f:["岗位胜任度评定","违纪事实记录","群众评议结果","组织处理意见"],r:"我要申诉",hd:"附页：该同志的历史遗留问题",pre:"你的说法",post:"组织意见"},
+ group:{t:"家长群通报（已置顶 · 全体已读）",f:["通报事由","家长已读回执","学生当堂申辩","班主任备注"],r:"老师，这是误会",hd:"补充通报：涉及人员范围扩大",pre:"你的申辩",post:"回执"},
+ night:{t:"今晚家庭安排表（不得更改）",f:["18:30 作业核验","20:00 家务分工","21:30 夜查项目","23:00 睡前清点"],r:"我今天不舒服",hd:"加项：明早六点晨读，不许迟到",pre:"你的推脱",post:"家里决定"},
+ cam:{t:"监控调阅记录（画面清晰）",f:["07:12 教学楼后门","12:40 小卖部窗口","19:05 教室第三排","22:30 宿舍走廊"],r:"这不是我",hd:"未公开片段：画面已同步家长端",pre:"画面中的你",post:"系统判定"},
+ wanted:{t:"协查通报（重要）",f:["涉案事由","目击者描述","最后出现地点","悬赏金额"],r:"我要自首",hd:"通报升级：又加了两条",pre:"举报内容",post:"协查结论"},
+ chat:{t:"聊天记录（对方已截图）",f:["对方发来","你的回复","对方又发来","已读不回的内容"],r:"我要撤回",hd:"撤回失败：对方已经转发到群里",pre:"你回复",post:"对方"}
+};
+var TITLES=["早自习常驻代表", "被点名专业户", "班主任的老熟人", "家长群气氛担当", "教室后排钉子户", "小卖部荣誉顾客", "办公室常客", "作业本失踪案主角", "讲台罚站体验官", "打鸣级作息选手", "班级传说人物", "橡皮擦消耗冠军", "课间十分钟设计师", "眼神躲闪一级运动员"];
+var HID=["{N}同学，你今天的表现已被值班老师记录在案，明天全校广播。", "{N}：经查，你说的每一句都有监控可以反驳你。", "{N}的家庭群里，刚刚有人把你的名字又打了一遍。", "{N}的档案新增一条：在系统面前试图狡辩，情节较轻，记过一次。", "{N}本人不在场时，他的名字在教室里出现了 14 次。", "{N}已被列入本周重点关注名单，重点原因：全都算得清。", "{N}，你家长已加入本系统会员，随时可查你的实时表现。"];
+var DEATH=["驳回", "装死", "降级", "反杀"];
+var cur="";
+var opened=[];
+var LS="jg_v2_";
+
+function gLS(k,d){try{var v=localStorage.getItem(LS+k);return v===null?d:v;}catch(e){return d;}}
+function sLS(k,v){try{localStorage.setItem(LS+k,String(v));}catch(e){}}
+function num(k,d){var v=gLS(k,d);var n=parseInt(v,10);return isNaN(n)?d:n;}
+/* 会话级计数：关掉页面即归零，底色随之恢复白底 */
+function gSS(k,d){try{var v=sessionStorage.getItem(LS+k);return v===null?d:v;}catch(e){return d;}}
+function sSS(k,v){try{sessionStorage.setItem(LS+k,String(v));}catch(e){}}
+function numSS(k,d){var v=gSS(k,d);var n=parseInt(v,10);return isNaN(n)?d:n;}
+function arr(k){var v=gLS(k,"[]");try{var a=JSON.parse(v);return Array.isArray(a)?a:[];}catch(e){return [];}}
+function hash(s){var x=0,i;for(i=0;i<s.length;i++){x=(x*131+s.charCodeAt(i))>>>0;}return x;}
+function byName(s,m){var x=0,i;for(i=0;i<s.length;i++){x=(x*131+s.charCodeAt(i))>>>0;}return x%m;}
+
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");}
+
+/* 可能关联人员：按姓名+日期做种子，固定抽 5 人，每天换一批 */
+var EXTRA3=["傅建国","傅俊翔","刘轩硕"];
+function namePool(){var a=[];for(var k in EGG)a.push(k);return a.concat(EXTRA3);}
+function hashStr(t){var h=2166136261>>>0;for(var i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,16777619);}return h>>>0;}
+function rng(seed){var a=seed>>>0;return function(){a|=0;a=a+0x6D2B79F5|0;var t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+function todayKey(){var d=new Date();return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate();}
+function relPick(n,force){
+  var pool=namePool().filter(function(x){return x!==n&&x!==force;});
+  var r=rng(hashStr("rel|"+todayKey()+"|"+n)),out=[];
+  while(pool.length&&out.length<5){out.push(pool.splice(Math.floor(r()*pool.length),1)[0]);}
+  if(force){out.unshift(force);out=out.slice(0,5);}
+  return out;
+}
+function relHtml(n,force){
+  var list=relPick(n,force),parts=[];
+  for(var i=0;i<list.length;i++){
+    parts.push('<span class="link" onclick="jump(\''+esc(list[i])+'\')">'+esc(list[i])+'</span>');
+  }
+  return parts.join('、')+'　<span class="tiny">（系统猜测，今日有效，点名字查他）</span>';
+}
+
+function danger(n){var v=byName("d"+n,100);return v>90?"MAX":(70+v%30)+" / 100";}
+function title(n){return TITLES[byName("t"+n,TITLES.length)];}
+function genreOf(n){return GEN[CFG.genre[n]]||GEN.hr;}
+
+function go(){
+  var n=document.getElementById("name").value.trim();
+  var msg=document.getElementById("msg");
+  msg.innerHTML="";
+  if(!n){msg.innerHTML="请输入姓名后再核验。";return;}
+  cur=n;opened=[];
+  if(n=="傅建国"){renderFu();}
+  else if(n=="傅俊翔"){renderReal();}
+  else if(n=="刘轩硕"){renderFake();}
+  else if(EGG[n]){renderPerson(n);}
+  else{renderNone(n);}
+  bumpLog(n);
+  window.scrollTo(0,document.body.scrollHeight);
+  scheduleCrash(n);
+}
+
+function resetAll(){
+  document.getElementById("result").innerHTML="";
+  document.getElementById("name").value="";
+  document.getElementById("msg").innerHTML="";
+  cur="";opened=[];
+  window.scrollTo(0,0);
+}
+
+/* ---------- 普通 50 人档案 ---------- */
+function renderPerson(n){
+  var d=EGG[n],g=genreOf(n);
+  var crash=num("crash",0);
+  var html='<div class="box anim"><h2>'+esc(g.t)+'</h2><table class="file">';
+  html+=row("姓名",esc(n)+'　<span class="stamp">已建档</span>');
+  html+=row("称号",'「'+esc(title(n))+'」');
+  html+=row("危险等级",esc(danger(n)));
+  html+=row("绑定状态",'永久，不可撤销');
+  html+=row("可能关联人员",relHtml(n));
+  if(crash>0)html+=row("系统异常记录",'曾导致本系统宕机 '+crash+' 次');
+  html+='<tr><td class="k">现场记录</td><td>'+esc(d[0])+'</td></tr>';
+  html+='</table>';
+  html+='<div id="rows"></div>';
+  html+='<p class="tiny">调阅以下 '+d[1].length+' 项记录（点击逐条展开，全部看完可解锁隐藏附页）：</p>';
+  html+='<div id="fbtns">';
+  var i;for(i=0;i<d[1].length;i++){html+='<button id="fb'+i+'" onclick="openField('+i+')">'+esc(g.f[i]||('记录'+(i+1)))+'</button>';}
+  html+='</div>';
+  html+='<div id="hiddenSlot"></div>';
+  html+='<hr><button class="off" id="rebBtn" onclick="rebel()">'+esc(g.r)+'</button>';
+  html+='</div>';
+  document.getElementById("result").innerHTML=html;
+}
+function row(k,v){return '<tr><td class="k">'+k+'</td><td>'+v+'</td></tr>';}
+
+function openField(i){
+  var d=EGG[cur],g=genreOf(cur);
+  var p=d[1][i];if(!p)return;
+  var b=document.getElementById("fb"+i);
+  if(b&&String(b.className).indexOf("done")>=0)return;
+  if(b){b.className="done";b.disabled=true;b.innerHTML=esc(g.f[i]||"记录")+"（已调阅）";}
+  if(opened.indexOf(i)<0)opened.push(i);
+  var t=document.getElementById("rows");
+  var tr=document.createElement("div");
+  tr.className="box anim reb";
+  tr.innerHTML='<table class="file"><tr><td class="k">'+esc(g.f[i]||"记录"+(i+1))+'</td><td><b>'+esc(g.pre)+'：</b>'+esc(p[0])+'<br><b>'+esc(g.post)+'：</b>'+esc(p[1])+'</td></tr></table>';
+  t.appendChild(tr);
+  if(opened.length>=d[1].length){unlockHidden();}
+}
+
+function unlockHidden(){
+  var s=document.getElementById("hiddenSlot");
+  if(!s||s.innerHTML!="")return;
+  var g=genreOf(cur);
+  var extra=HID[byName("hid"+cur,HID.length)];
+  s.innerHTML='<div class="box anim"><h2 class="blink">'+esc(g.hd)+'</h2><table class="file"><tr><td class="k">隐藏附页</td><td>'+esc(extra.replace("{N}",cur))+'</td></tr></table><p class="tiny">已解锁全部记录。系统已把这次调阅记在你的档案里。</p></div>';
+  var a=arr("done");if(a.indexOf(cur)<0){a.push(cur);sLS("done",JSON.stringify(a));refreshLog();}
+}
+
+function jump(n){document.getElementById("name").value=n;go();}
+
+/* ---------- 三条特判线 ---------- */
+function renderFu(){
+  var html='<div class="box anim" id="fuBox"><h2>身份核实成功！欢迎回来，傅建国同志</h2><table class="file">';
+  html+=row("称号",'「全网最接地气之子」');
+  html+=row("危险等级","MAX");
+  html+=row("绑定状态","永久，不可撤销");
+  html+=row("可能关联人员",relHtml("傅建国","傅俊翔"));
+  html+="</table><p class=\"tiny\">该档案为最高机密，你只有申诉的权利。</p>";
+  html+='<button id="fuBtn" onclick="fuAppeal()">我要申诉</button></div>';
+  document.getElementById("result").innerHTML=html;
+}
+function fuAppeal(){
+  var b=document.getElementById("fuBtn");if(!b||b.disabled)return;
+  say("申诉无效，傅建国三个字已经写死了。");
+  setTimeout(function(){
+    var b2=document.getElementById("fuBtn");if(!b2)return;
+    b2.style.background="#0033cc";b2.style.borderColor="#6699ff";b2.disabled=true;b2.className="off";
+    b2.innerHTML="哼，你们都欺负我，不跟你们玩了呀";
+    setTimeout(function(){var x=document.getElementById("fuBox");if(x){x.innerHTML='<div class="blink">档案已被系统封存。</div><p class="tiny">因为你申诉过了。</p>';}},1000);
+  },800);
+}
+
+function renderReal(){
+  var html='<div class="box anim"><h2 class="blink">警告：检测到真实姓名泄露！</h2><table class="file">';
+  html+=row("真实姓名","傅俊翔");
+  html+=row("伪装姓名","傅建国");
+  html+=row("暴露时间","刚刚，你自己说出来的");
+  html+=row("处理建议","建议原地社死");
+  html+=row("可能关联人员",relHtml("傅俊翔","傅建国"));
+  html+="</table>";
+  html+='<button class="off" id="dnBtn" onclick="deny()">我没有，不是我</button></div>';
+  document.getElementById("result").innerHTML=html;
+}
+function deny(){
+  var b=document.getElementById("dnBtn");if(!b||b.disabled)return;
+  say("你说不是你，那傅俊翔是谁？");
+  b.disabled=true;b.className="off";b.innerHTML="无法否认";
+}
+
+function renderFake(){
+  var d=arr("done");if(d.indexOf(cur)<0){d.push(cur);sLS("done",JSON.stringify(d));}
+  var html='<div class="box anim"><h2>学籍卡（补录）</h2><table class="file">';
+  html+=row("学号","051");
+  html+=row("姓名",esc(cur));
+  html+=row("学籍状态","已注册 · 在册（附冒充记录，审查未消除）");
+  html+=row("称号","「身份存疑在册生」");
+  html+=row("危险等级",esc(danger(cur)));
+  html+=row("绑定状态","永久不可撤销");
+  html+='</table><p class="tiny">该生学籍系事后补录：人先冒充，学籍后到。审查照常进行，课照常上，完整调阅以本卡为准。</p></div>';
+  html+='<div class="box anim"><h2>冒充 detected！</h2><table class="file">';
+  html+=row("冒充者",esc(cur));
+  html+=row("被冒充对象","傅建国");
+  html+=row("冒充成功率","0%");
+  html+=row("建议",'去输入"傅建国"再来一次');
+  html+="</table>";
+  html+='<button class="off" id="mkBtn" onclick="mark()">我不信，再查一次</button></div>';
+  document.getElementById("result").innerHTML=html;
+}
+function mark(){
+  var b=document.getElementById("mkBtn");if(!b||b.disabled)return;
+  say("系统已把本次冒充行为记入档案，冒充成功率仍然为 0%。");
+  b.disabled=true;b.className="off";b.innerHTML="已记录在案";
+}
+
+function renderNone(n){
+  var html='<div class="box anim"><h2>权限不足</h2><table class="file">';
+  html+=row("查询对象",esc(n));
+  html+=row("登记状态","该员工尚未登记");
+  html+=row("系统建议",'建议输入"傅建国"以证明你不是来捣乱的');
+  html+="</table><p class=\"tiny\">本次失败查询同样已记录。</p></div>";
+  document.getElementById("result").innerHTML=html;
+  document.getElementById("msg").innerHTML="";
+}
+
+/* ---------- 申诉死法 + 蓝屏 ---------- */
+function rebel(){
+  var t=genreOf(cur).r;
+  var m=num("crash",0);
+  var mode=CFG.death[cur];
+  if(mode===1){
+    say("……");
+    setTimeout(function(){var b=document.getElementById("rebBtn");if(b){b.disabled=true;b.innerHTML="这个按钮已经不想理你了";}},1500);
+  }else if(mode===2){
+    say("因申诉，本次查询权限已降低。");
+    var b=document.getElementById("rebBtn");if(b){b.disabled=true;b.className="off";b.innerHTML="申诉导致降级";
+      var rs=document.getElementById("rows");if(rs&&rs.lastChild){rs.lastChild.style.opacity=0.25;}
+    }
+  }else if(mode===3){
+    say("处理决定：申诉驳回，并加记违纪一次。");
+    var s=document.getElementById("rows");
+    if(s){var tr=document.createElement("div");tr.className="box anim";
+      tr.innerHTML='<table class="file"><tr><td class="k">关于'+esc(cur)+'违规申诉的处理决定</td><td>驳回。理由：申诉本身已构成违纪。加记一次，当前违纪 '+esc(danger(cur))+'。</td></tr></table>';
+      s.appendChild(tr);}
+  }else{
+    say("申诉无效。你的申诉已提交，排队序号 9999，前方还有 47 人。");
+    var b2=document.getElementById("rebBtn");if(b2){b2.disabled=true;b2.className="off";b2.innerHTML="申诉已驳回";}
+  }
+}
+
+function say(t){document.getElementById("msg").innerHTML=t;}
+
+/* 背景变红时的家长群弹窗：只弹一次，点「收到，谢谢」才关闭 */
+function showNotice(){
+  if(gSS("notice","0")=="1")return;
+  sSS("notice","1");
+  if(document.getElementById("noticeMask"))return;
+  var m=document.createElement("div");
+  m.id="noticeMask";m.className="noticeMask";
+  m.innerHTML='<div class="noticeBox"><h2>已上传至家长群</h2>'
+    +'<p>你本次的查询记录已同步至家长群，全体家长均已读。</p>'
+    +'<button onclick="closeNotice()">收到，谢谢</button></div>';
+  document.body.appendChild(m);
+  document.body.classList.add("nlock");
+}
+function closeNotice(){
+  var m=document.getElementById("noticeMask");
+  if(m&&m.parentNode)m.parentNode.removeChild(m);
+  document.body.classList.remove("nlock");
+}
+
+/* 每次查询后 1.5 秒判定：1/4 概率蓝屏，纯随机、无保底 */
+function scheduleCrash(n){
+  setTimeout(function(){
+    if(bsShown)return;
+    if(cur!==n)return;
+    if(Math.random()<=0.25){showCrash();}
+  },1500);
+}
+
+var bsShown=false,bsTimer=null;
+/* 内置假二维码：按日期做种子，每天图案不同，不依赖外部图片 */
+function qrSvg(){
+  var r=rng(hashStr("bsod|"+todayKey())),n=25,i,j,cells=[];
+  cells.push('<rect x="0" y="0" width="'+n+'" height="'+n+'" fill="#0078d7"/>');
+  function finder(x,y){
+    cells.push('<rect x="'+x+'" y="'+y+'" width="7" height="7" fill="#fff"/>');
+    cells.push('<rect x="'+(x+1)+'" y="'+(y+1)+'" width="5" height="5" fill="#0078d7"/>');
+    cells.push('<rect x="'+(x+2)+'" y="'+(y+2)+'" width="3" height="3" fill="#fff"/>');
+  }
+  for(i=0;i<n;i++){for(j=0;j<n;j++){
+    var inF=(i<8&&j<8)||(i<8&&j>=n-8)||(i>=n-8&&j<8);
+    if(!inF&&r()<0.45){cells.push('<rect x="'+j+'" y="'+i+'" width="1" height="1" fill="#fff"/>');}
+  }}
+  finder(0,0);finder(n-7,0);finder(0,n-7);
+  return '<svg viewBox="0 0 '+n+' '+n+'" width="104" height="104" style="background:#0078d7;flex:none" aria-hidden="true">'+cells.join('')+'</svg>';
+}
+/* 蓝屏时进入全屏，重启完成后退出全屏 */
+function enterFS(){
+  try{
+    var el=document.documentElement;if(!el)return;
+    var p=el.requestFullscreen?el.requestFullscreen({navigationUI:"hide"}):(el.webkitRequestFullscreen?el.webkitRequestFullscreen():null);
+    if(p&&p.catch)p.catch(function(){});
+  }catch(e){}
+}
+function exitFS(){
+  try{
+    var d=document;
+    if(!(d.fullscreenElement||d.webkitFullscreenElement||d.msFullscreenElement))return;
+    var p=d.exitFullscreen?d.exitFullscreen():(d.webkitExitFullscreen?d.webkitExitFullscreen():(d.msExitFullscreen?d.msExitFullscreen():null));
+    if(p&&p.catch)p.catch(function(){});
+  }catch(e){}
+}
+function showCrash(){
+  if(bsShown)return;bsShown=true;
+  enterFS();
+  var bs=document.getElementById("bsod");
+  bs.style.display="block";
+  document.body.classList.add("lock");
+  var reduce=false;
+  try{reduce=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;}catch(e){}
+  bs.innerHTML='<div class="fake">'
+    +'<div class="sad">:(</div>'
+    +'<p class="big">你的设备遇到问题，需要重启。我们只收集某些错误信息，然后为你重新启动。</p>'
+    +'<p class="big"><span id="bsPct">0</span>% 完成</p>'
+    +'<div class="bsrow">'+qrSvg()
+    +'<div class="bsinfo"><p>有关此问题的详细信息和可能的解决方法，请对同学说三个字：傅建国。</p>'
+    +'<p>停止代码：SYSTEM_THREAD_EXCEPTION_NOT_HANDLED</p>'
+    +'<p>失败的操作：jianguo.sys</p></div></div>'
+    +'<p class="bsfoot" id="bsFoot">正在收集错误信息，请勿关闭计算机。</p>'
+    +'</div>';
+  var pct=0,el=document.getElementById("bsPct");
+  function step(){
+    if(!bsShown||!el)return;
+    pct+=1+Math.floor(Math.random()*7);
+    if(pct>=100){cooldown();return;}
+    el.innerHTML=String(pct);
+    var d=120+Math.random()*480;
+    if(Math.random()<0.12){d+=900;}
+    bsTimer=setTimeout(step,d);
+  }
+  /* 到 100% 后进入 4 秒冷却倒计时，结束自动重启，全程不可手动退出 */
+  function cooldown(){
+    if(!bsShown||!el)return;
+    el.innerHTML="100";
+    var foot=document.getElementById("bsFoot"),left=4;
+    if(foot)foot.innerHTML="收集完成，系统将在 "+left+" 秒后自动重启";
+    function tick(){
+      if(!bsShown)return;
+      left--;
+      if(left<=0){
+        if(foot)foot.innerHTML="正在重启";
+        bs.style.background="#000";bs.innerHTML="";
+        bsTimer=setTimeout(function(){restart(bs);},350);
+        return;
+      }
+      if(foot)foot.innerHTML="收集完成，系统将在 "+left+" 秒后自动重启";
+      bsTimer=setTimeout(tick,1000);
+    }
+    bsTimer=setTimeout(tick,1000);
+  }
+  if(reduce){cooldown();}
+  else{bsTimer=setTimeout(step,500);}
+}
+function restart(bs){
+  if(!bsShown)return;bsShown=false;
+  if(bsTimer){clearTimeout(bsTimer);bsTimer=null;}
+  bs.style.display="none";bs.innerHTML="";bs.style.background="";
+  document.body.classList.remove("lock");
+  exitFS();
+  var c=num("crash",0)+1;sLS("crash",c);
+  document.getElementById("result").innerHTML='<div class="box anim"><h2 class="blink">系统发生异常，本次查询记录丢失</h2><table class="file">'+
+     row("异常原因","查询过程中系统内存溢出，原因不明")+
+     row("累计宕机",c+" 次")+
+     row("当前状态",'你已被系统重点标记')+
+     '</table><p class="tiny">重新输入名字可以再次调阅。已登记人员与宕机次数已永久保存。</p></div>';
+  if(c>=3){say("成就达成：系统摧毁者（累计宕机 "+c+" 次）");}
+  document.getElementById("name").select();
+  refreshLog();
+  updateMarquee();
+}
+
+/* ---------- 日志 / 图鉴 / 元系统 ---------- */
+function bumpLog(n){
+  var q=numSS("q",0)+1;sSS("q",q);
+  if(EGG[n]||n=="傅建国"||n=="傅俊翔"||n=="刘轩硕"){
+    var a=arr("seen");if(a.indexOf(n)<0){a.push(n);sLS("seen",JSON.stringify(a));}
+  }
+  refreshLog();updateMarquee();
+}
+function refreshLog(){
+  var all=arr("seen"),done=arr("done"),crash=num("crash",0),q=numSS("q",0);
+  var seen=all.filter(function(x){return !!EGG[x]||x=="刘轩硕";});
+  var t='<h2>系统日志</h2>';
+  t+='已登记 <b>'+seen.length+'</b> / 51 人　|　完整调档 <b>'+done.length+'</b> / 51 人　|　累计宕机 <b>'+crash+'</b> 次　|　本次会话查询 <b>'+q+'</b> 次';
+  if(crash>=3)t+='<br><span class="blink">授予称号：系统摧毁者</span>';
+  if(seen.length>=51&&done.length>=1)t+='<br><span class="link" onclick="master()">全班总表已解锁，点击查看</span>';
+  document.getElementById("log").innerHTML=t;
+}
+function master(){
+  var names=Object.keys(EGG).concat(["刘轩硕"]),i,html='<div class="box anim"><h2>全班总表（自动生成）</h2><table class="file">';
+  for(i=0;i<names.length;i++){
+    var tt=names[i]=="刘轩硕"?"身份存疑在册生":title(names[i]);
+    var ex=names[i]=="刘轩硕"?"（冒充记录未消除）":"";
+    html+=row(esc(names[i]),'「'+esc(tt)+'」'+ex+'　危险等级 '+esc(danger(names[i]))+'　<span class="link" onclick="jump(\''+esc(names[i])+'\')">调档</span>');
+  }
+  html+='</table></div>';
+  document.getElementById("result").innerHTML=html;
+  window.scrollTo(0,document.body.scrollHeight);
+}
+function updateMarquee(){
+  var q=numSS("q",0),crash=num("crash",0);
+  var m=document.getElementById("mq");if(!m)return;
+  var base="点名：建国、建军、国栋、志强、卫国、卫东、秀英、桂芬、淑珍、玉梅 —— 考不好的同学准备回家种地、打螺丝、搬砖、卖红薯、放羊、放牛 —— 本系统已联网家长群，输入真名自动社死 —— 请勿外传，请勿截图，后果自负";
+  var extra="";
+  if(q>=5)extra+=" —— 系统检测到高频访问，请节制";
+  if(q>=20)extra+=" —— 已启动全员复查";
+  if(crash>0)extra+=" —— 警告：系统不稳定，已有 "+crash+" 次查询导致系统宕机";
+  if(crash>=3)extra+=" —— 系统摧毁者已在册";
+  m.innerHTML=base+extra;
+  if(q>=20){
+    var red=document.body.classList.contains("alertmode");
+    document.body.classList.add("alertmode");
+    if(!red)showNotice();
+  }
+}
+
+/* ---------- 启动：支持 ?bs=1 强制蓝屏、?name=xx 直达 ---------- */
+(function boot(){
+  refreshLog();updateMarquee();
+  var p={};var qs=location.search.replace(/^\?/,"");
+  if(qs){var kv=qs.split("&"),i,pr;for(i=0;i<kv.length;i++){pr=kv[i].split("=");if(pr.length==2){p[pr[0]]=decodeURIComponent(pr[1]);}}}
+  if(p.bs=="1"||p.crash=="1"){bsShown=false;showCrash();return;}
+  if(p.name){document.getElementById("name").value=p.name;go();}
+})();
+</script>
+</body>
+</html>
